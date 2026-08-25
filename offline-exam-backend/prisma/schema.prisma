@@ -1,0 +1,330 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+  ABANDONED
+}
+
+enum ImportStatus {
+  PREVIEWED
+  CONFIRMED
+  EXPIRED
+}
+
+enum BackupType {
+  MANUAL
+  STARTUP
+  DAILY
+  PRE_IMPORT
+  PRE_RESTORE
+}
+
+enum BackupIntegrityStatus {
+  VALID
+  INVALID
+  UNKNOWN
+}
+
+enum AuditActorType {
+  SYSTEM
+  ADMIN
+  STUDENT
+}
+
+model Admin {
+  id                 String          @id @default(cuid())
+  username           String          @unique
+  passwordHash       String
+  mustChangePassword Boolean         @default(true)
+  sessionVersion     Int             @default(1)
+  isActive           Boolean         @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  auditLogs          AuditLog[]
+  importSessions     ImportSession[]
+  backups            Backup[]
+}
+
+model Student {
+  id                 String    @id @default(cuid())
+  registrationNumber String    @unique
+  firstName          String
+  lastName           String
+  classLevel         String
+  pinHash            String?
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  attempts           Attempt[]
+
+  @@index([lastName, firstName])
+  @@index([isActive, classLevel])
+}
+
+model Examination {
+  id          String               @id @default(cuid())
+  name        String
+  code        String               @unique
+  description String               @default("")
+  isActive    Boolean              @default(true)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  subjects    ExaminationSubject[]
+  questions   Question[]
+  attempts    Attempt[]
+
+  @@index([isActive, name])
+}
+
+model Subject {
+  id           String               @id @default(cuid())
+  name         String
+  code         String               @unique
+  description  String               @default("")
+  isActive     Boolean              @default(true)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  examinations ExaminationSubject[]
+  topics       Topic[]
+  questions    Question[]
+  attempts     Attempt[]
+
+  @@index([isActive, name])
+}
+
+model ExaminationSubject {
+  examinationId        String
+  subjectId            String
+  defaultQuestionCount Int         @default(10)
+  minimumQuestionCount Int         @default(1)
+  maximumQuestionCount Int         @default(100)
+  secondsPerQuestion   Int         @default(60)
+  durationMinutes      Int?
+  isActive             Boolean     @default(true)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  examination          Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  subject              Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([examinationId, subjectId])
+  @@index([subjectId, isActive])
+}
+
+model Topic {
+  id          String     @id @default(cuid())
+  subjectId   String
+  name        String
+  description String     @default("")
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  subject     Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  questions   Question[]
+
+  @@unique([subjectId, name])
+  @@index([subjectId, isActive])
+}
+
+model Question {
+  id               String            @id @default(cuid())
+  examinationId    String
+  subjectId        String
+  topicId          String?
+  questionText     String
+  explanation      String?
+  year             Int?
+  paper            String?
+  difficulty       Difficulty        @default(MEDIUM)
+  status           QuestionStatus    @default(DRAFT)
+  source           String?
+  sourceType       String            @default("ORIGINAL")
+  sourceName       String?
+  sourceReference  String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  examination      Examination       @relation(fields: [examinationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subject          Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  topic            Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  options          QuestionOption[]
+  attemptQuestions AttemptQuestion[]
+
+  @@index([examinationId, subjectId, status])
+  @@index([topicId])
+  @@index([status, updatedAt])
+}
+
+model QuestionOption {
+  id         String   @id @default(cuid())
+  questionId String
+  label      String
+  optionText String
+  isCorrect  Boolean  @default(false)
+  position   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, label])
+  @@unique([questionId, position])
+}
+
+model Attempt {
+  id              String            @id @default(cuid())
+  studentId       String
+  examinationId   String
+  subjectId       String
+  status          AttemptStatus     @default(IN_PROGRESS)
+  totalQuestions  Int
+  startedAt       DateTime          @default(now())
+  expiresAt       DateTime?
+  submittedAt     DateTime?
+  durationSeconds Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  student         Student           @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  examination     Examination       @relation(fields: [examinationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subject         Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  questions       AttemptQuestion[]
+  result          Result?
+
+  @@index([studentId, status])
+  @@index([examinationId, subjectId])
+  @@index([status, startedAt])
+  @@index([status, expiresAt])
+}
+
+model AttemptQuestion {
+  id               String         @id @default(cuid())
+  attemptId        String
+  questionId       String?
+  source           String         @default("LOCAL")
+  externalSourceId String?
+  fingerprint      String
+  examinationCode  String
+  subjectCode      String
+  year             Int?
+  section          String?
+  position         Int
+  questionText     String
+  explanation      String?
+  optionsSnapshot  Json
+  createdAt        DateTime       @default(now())
+  attempt          Attempt        @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question         Question?      @relation(fields: [questionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  answer           StudentAnswer?
+
+  @@unique([attemptId, questionId])
+  @@unique([attemptId, position])
+  @@unique([attemptId, fingerprint])
+  @@index([source, externalSourceId])
+}
+
+model StudentAnswer {
+  id                String          @id @default(cuid())
+  attemptQuestionId String          @unique
+  selectedOptionId  String
+  isCorrect         Boolean?
+  answeredAt        DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  attemptQuestion   AttemptQuestion @relation(fields: [attemptQuestionId], references: [id], onDelete: Cascade)
+}
+
+model Result {
+  id                  String   @id @default(cuid())
+  attemptId           String   @unique
+  correctAnswers      Int
+  incorrectAnswers    Int
+  unansweredQuestions Int
+  score               Float
+  percentage          Float
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  attempt             Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id            String         @id @default(cuid())
+  adminId       String?
+  actorType     AuditActorType @default(SYSTEM)
+  actorId       String?
+  action        String
+  entityType    String?
+  entityId      String?
+  metadata      Json?
+  correlationId String?
+  createdAt     DateTime       @default(now())
+  admin         Admin?         @relation(fields: [adminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([createdAt, action])
+  @@index([entityType, entityId])
+  @@index([actorType, actorId, createdAt])
+  @@index([correlationId])
+}
+
+model ImportSession {
+  id           String       @id @default(cuid())
+  tokenHash    String       @unique
+  adminId      String?
+  status       ImportStatus @default(PREVIEWED)
+  payload      Json
+  validCount   Int
+  invalidCount Int
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  admin        Admin?       @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([status, expiresAt])
+  @@index([adminId, status, expiresAt])
+}
+
+model Backup {
+  id              String                @id @default(cuid())
+  type            BackupType            @map("kind")
+  filename        String                @unique
+  size            Int
+  checksum        String
+  createdById     String?
+  reason          String?
+  integrityStatus BackupIntegrityStatus @default(UNKNOWN)
+  isProtected     Boolean               @default(false)
+  createdAt       DateTime              @default(now())
+  creator         Admin?                @relation(fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+  @@index([integrityStatus, createdAt])
+  @@index([createdById, createdAt])
+}

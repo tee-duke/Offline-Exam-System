@@ -1,0 +1,298 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base layer ─────────────────────────────────────────────────────────── */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply m-0 bg-slate-50 font-sans text-slate-900;
+    min-height: 100dvh;
+  }
+
+  html.dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ─── Component layer ────────────────────────────────────────────────────── */
+@layer components {
+
+  /* Focus ring — applied globally on interactive elements */
+  .focus-ring {
+    @apply outline-none ring-2 ring-primary-600 ring-offset-2;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    @apply outline-none ring-2 ring-primary-600 ring-offset-2;
+  }
+
+  /* Minimum touch targets */
+  button,
+  [role="button"] {
+    @apply min-h-touch;
+  }
+
+  /* ── Buttons ────────────────────────────────────────────────────────────── */
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5
+           text-sm font-semibold leading-none
+           transition-colors duration-150
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-primary-700 text-white shadow-sm
+           hover:bg-primary-800 active:bg-primary-900;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-800
+           hover:bg-slate-50 active:bg-slate-100;
+  }
+
+  .btn-danger {
+    @apply bg-danger-700 text-white shadow-sm
+           hover:bg-danger-800 active:bg-danger-900;
+  }
+
+  .btn-ghost {
+    @apply text-slate-700
+           hover:bg-slate-100 active:bg-slate-200;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-5 py-3 text-base;
+  }
+
+  /* ── Form fields ────────────────────────────────────────────────────────── */
+
+  .field {
+    @apply w-full rounded-lg border border-slate-300 bg-white
+           px-3 py-2.5 text-sm text-slate-900
+           placeholder:text-slate-400
+           transition-colors duration-150;
+  }
+
+  .field:focus-visible {
+    @apply border-primary-600 ring-2 ring-primary-600 ring-offset-0 outline-none;
+  }
+
+  .field-error {
+    @apply border-danger-600;
+  }
+
+  .field-error:focus-visible {
+    @apply ring-danger-600;
+  }
+
+  /* ── Cards ──────────────────────────────────────────────────────────────── */
+
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white p-5 shadow-card;
+  }
+
+  /* ── Badges ─────────────────────────────────────────────────────────────── */
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5
+           text-xs font-semibold leading-none;
+  }
+
+  .badge-active   { @apply badge bg-success-100 text-success-800; }
+  .badge-inactive { @apply badge bg-slate-100 text-slate-700; }
+  .badge-warning  { @apply badge bg-warning-100 text-warning-800; }
+  .badge-danger   { @apply badge bg-danger-100 text-danger-700; }
+  .badge-pending  { @apply badge bg-primary-100 text-primary-800; }
+
+  /* ── Tables ─────────────────────────────────────────────────────────────── */
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-card;
+  }
+
+  table {
+    @apply w-full text-left text-sm;
+  }
+
+  th {
+    @apply bg-slate-50 px-4 py-3 text-xs font-semibold uppercase
+           tracking-wide text-slate-500 whitespace-nowrap;
+  }
+
+  td {
+    @apply border-t border-slate-100 px-4 py-3 text-slate-800;
+  }
+
+  tr:hover td {
+    @apply bg-slate-50/60;
+  }
+
+  /* ── Typography ─────────────────────────────────────────────────────────── */
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl;
+  }
+
+  .section-title {
+    @apply text-lg font-semibold text-slate-900;
+  }
+
+  .muted {
+    @apply text-sm text-slate-500;
+  }
+
+  .label-text {
+    @apply text-sm font-medium text-slate-700;
+  }
+
+  /* ── Utility ────────────────────────────────────────────────────────────── */
+
+  .divider {
+    @apply border-t border-slate-200;
+  }
+
+  .alert-warning {
+    @apply rounded-lg border border-warning-100 bg-warning-50 p-4 text-sm text-warning-800;
+  }
+
+  .alert-danger {
+    @apply rounded-lg border border-danger-100 bg-danger-50 p-4 text-sm text-danger-700;
+  }
+
+  .alert-success {
+    @apply rounded-lg border border-success-100 bg-success-50 p-4 text-sm text-success-800;
+  }
+}
+
+/* Dark colours are centralized so feature pages keep using the shared palette. */
+@layer utilities {
+  .dark .bg-white { background-color: rgb(15 23 42); }
+  .dark .bg-slate-50 { background-color: rgb(2 6 23); }
+  .dark .bg-slate-100 { background-color: rgb(30 41 59); }
+  .dark .bg-slate-200 { background-color: rgb(51 65 85); }
+  .dark .bg-slate-300 { background-color: rgb(71 85 105); }
+
+  .dark .text-slate-950 { color: rgb(248 250 252); }
+  .dark .text-slate-900 { color: rgb(241 245 249); }
+  .dark .text-slate-800 { color: rgb(226 232 240); }
+  .dark .text-slate-700 { color: rgb(203 213 225); }
+  .dark .text-slate-600,
+  .dark .text-slate-500 { color: rgb(148 163 184); }
+  .dark .text-slate-400 { color: rgb(100 116 139); }
+
+  .dark .border-slate-100 { border-color: rgb(30 41 59); }
+  .dark .border-slate-200 { border-color: rgb(51 65 85); }
+  .dark .border-slate-300 { border-color: rgb(71 85 105); }
+  .dark .border-slate-800 { border-color: rgb(51 65 85); }
+
+  .dark .bg-primary-50 { background-color: rgb(23 37 84); }
+  .dark .bg-primary-100 { background-color: rgb(30 58 138); }
+  .dark .text-primary-900 { color: rgb(219 234 254); }
+  .dark .text-primary-800 { color: rgb(191 219 254); }
+  .dark .text-primary-700 { color: rgb(147 197 253); }
+  .dark .text-primary-600 { color: rgb(96 165 250); }
+  .dark .border-primary-100 { border-color: rgb(30 64 175); }
+  .dark .border-primary-300 { border-color: rgb(29 78 216); }
+  .dark .border-primary-400 { border-color: rgb(37 99 235); }
+  .dark .border-primary-600 { border-color: rgb(96 165 250); }
+
+  .dark .bg-success-50 { background-color: rgb(20 83 45); }
+  .dark .text-success-800 { color: rgb(220 252 231); }
+  .dark .text-success-700 { color: rgb(187 247 208); }
+  .dark .text-success-600 { color: rgb(134 239 172); }
+  .dark .border-success-100 { border-color: rgb(22 101 52); }
+
+  .dark .bg-warning-50 { background-color: rgb(120 53 15); }
+  .dark .text-warning-900,
+  .dark .text-warning-800 { color: rgb(254 243 199); }
+  .dark .text-warning-700 { color: rgb(253 230 138); }
+  .dark .text-warning-600 { color: rgb(252 211 77); }
+  .dark .border-warning-100 { border-color: rgb(146 64 14); }
+  .dark .border-warning-200 { border-color: rgb(180 83 9); }
+
+  .dark .bg-danger-50 { background-color: rgb(127 29 29); }
+  .dark .text-danger-800 { color: rgb(254 226 226); }
+  .dark .text-danger-700 { color: rgb(254 202 202); }
+  .dark .text-danger-600 { color: rgb(252 165 165); }
+  .dark .border-danger-100 { border-color: rgb(153 27 27); }
+  .dark .border-danger-200 { border-color: rgb(185 28 28); }
+
+  .dark dialog {
+    @apply text-slate-100;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible,
+  .dark [tabindex]:focus-visible {
+    --tw-ring-offset-color: rgb(15 23 42);
+  }
+
+  .dark tr:hover td {
+    background-color: rgb(30 41 59 / 0.75);
+  }
+}
+
+/* ─── Utilities layer ────────────────────────────────────────────────────── */
+@layer utilities {
+  .min-h-touch {
+    min-height: 2.75rem;
+  }
+
+  /* Subtle loading pulse without decorative gradients. */
+  .skeleton {
+    @apply rounded-md bg-slate-200;
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+}

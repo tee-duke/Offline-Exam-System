@@ -1,0 +1,4 @@
+ALTER TABLE "Question" ADD COLUMN "paper" TEXT;
+ALTER TABLE "Question" ADD COLUMN "sourceType" TEXT NOT NULL DEFAULT 'ORIGINAL';
+ALTER TABLE "Question" ADD COLUMN "sourceName" TEXT;
+ALTER TABLE "Question" ADD COLUMN "sourceReference" TEXT;

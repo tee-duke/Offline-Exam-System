@@ -1,0 +1,8 @@
+.env
+.env.before-windows-*
+data/database/*
+data/imports/*
+data/exports/*
+data/backups/*
+data/logs/*
+!data/**/.gitkeep

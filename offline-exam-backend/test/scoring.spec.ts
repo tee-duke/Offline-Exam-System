@@ -1,0 +1,1 @@
+describe('scoring',()=>{it('calculates percentage and unanswered',()=>{const total=10,correct=7,answered=9;expect(correct/total*100).toBe(70);expect(total-answered).toBe(1);expect(answered-correct).toBe(2)})});

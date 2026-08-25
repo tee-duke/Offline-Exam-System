@@ -1,0 +1,22 @@
+services:
+  exam:
+    image: offline-exam:1.0.0
+    build:
+      context: ..
+      dockerfile: offline-exam-backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports: ["5000:5000"]
+    volumes:
+      - ./data/database:/app/data/database
+      - ./data/imports:/app/data/imports
+      - ./data/exports:/app/data/exports
+      - ./data/backups:/app/data/backups
+      - ./data/logs:/app/data/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:5000/api/v1/system/health').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 20s
+      timeout: 5s
+      retries: 5

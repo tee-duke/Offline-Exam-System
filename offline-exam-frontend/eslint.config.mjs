@@ -1,0 +1,1 @@
+import tseslint from'typescript-eslint';export default tseslint.config(...tseslint.configs.recommended,{ignores:['dist']},{files:['src/**/*.test.tsx'],rules:{'@typescript-eslint/no-unused-vars':'off'}});
